@@ -30,13 +30,13 @@
          </div>
          <app-mobile-barcode-scanner
             #mobileScanner
-            class="shrink-0 lg:hidden"
+            class="block shrink-0 xl:hidden"
             [disabled]="searching()"
             (isbnScanned)="searchScannedIsbn($event)"
          ></app-mobile-barcode-scanner>
       </div>
       @if (mobileScanner.cameraError(); as cameraError) {
-         <p class="mt-3 text-sm text-red-700 lg:hidden" role="alert">{{ cameraError }}</p>
+         <p class="mt-3 text-sm text-red-700 xl:hidden" role="alert">{{ cameraError }}</p>
       }
 
       @if (searching()) {
