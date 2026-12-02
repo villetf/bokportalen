@@ -97,7 +97,7 @@ export class ScanPage {
 
    protected updateIsbn(event: Event) {
       const input = event.target as HTMLInputElement | null;
-      const digitsOnly = input?.value.replace(/[^0-9]/g, '') ?? '';
+      const digitsOnly = this.normalizeIsbn(input?.value);
 
       if (input && input.value !== digitsOnly) {
          input.value = digitsOnly;
@@ -106,7 +106,20 @@ export class ScanPage {
       this.searchIsbn.set(digitsOnly);
    }
 
+   protected searchScannedIsbn(isbn: string) {
+      if (this.searching()) {
+         return;
+      }
+
+      this.searchIsbn.set(isbn);
+      void this.search();
+   }
+
    async search() {
+      if (this.searching()) {
+         return;
+      }
+
       const isbn = this.searchIsbn();
       if (!isbn) {
          this.searchError.set('Skriv in ett ISBN först.');
@@ -121,6 +134,8 @@ export class ScanPage {
       this.titleMatches.set([]);
       this.selectedTitleBookId.set(null);
       this.selectedBook.set(null);
+      this.showBookChoices.set(false);
+      this.updateAuthorQueue([]);
       this.currentBookInShelf.set(false);
       this.apiAutofilledFields.set([]);
       this.formIsSubmitted = false;
@@ -160,7 +175,7 @@ export class ScanPage {
          }
 
          this.openNewBook(lookup);
-      } catch (error) {
+      } catch(error) {
          console.error('Failed to search book by ISBN:', error);
          this.searchError.set('Kunde inte hämta bokinformation just nu. Försök igen.');
       } finally {

@@ -1,32 +1,123 @@
-import { Component } from '@angular/core';
-import { Html5Qrcode, Html5QrcodeScanner } from 'html5-qrcode';
+import { Component, ElementRef, OnDestroy, input, output, signal, viewChild } from '@angular/core';
+import type { Html5Qrcode } from 'html5-qrcode';
+
+type CameraState = 'closed' | 'opening' | 'open' | 'closing';
 
 @Component({
    selector: 'app-mobile-barcode-scanner',
    standalone: true,
    templateUrl: './mobile-barcode-scanner.html'
 })
-export class MobileBarcodeScanner {
-   
+export class MobileBarcodeScanner implements OnDestroy {
+   readonly disabled = input(false);
+   readonly isbnScanned = output<string>();
 
-   startScanner = async () => {
-      const scanner = new Html5Qrcode("reader");
+   protected readonly cameraState = signal<CameraState>('closed');
+   readonly cameraError = signal('');
 
-      
+   private readonly cameraDialog = viewChild.required<ElementRef<HTMLDialogElement>>('cameraDialog');
+   private opening?: Promise<void>;
+   private scanner?: Html5Qrcode;
+   private destroyed = false;
 
-      await scanner.start(
-         { facingMode: 'environment' },
-         {
-            fps: 10,
-            qrbox: 250
-         },
-         (decodedText) => {
-            alert(decodedText);
-            scanner.stop();
-         },
-         (error) => {
-            alert('error: ' + error)
+   protected startScanner() {
+      if (this.cameraState() !== 'closed' || this.disabled()) {
+         return;
+      }
+
+      this.cameraError.set('');
+      this.cameraDialog().nativeElement.showModal();
+      this.cameraState.set('opening');
+      this.opening = this.openScanner();
+   }
+
+   private async openScanner() {
+      try {
+         const { Html5Qrcode, Html5QrcodeSupportedFormats } = await import('html5-qrcode');
+         if (this.cameraState() !== 'opening') {
+            return;
          }
-      )
+
+         const scanner = new Html5Qrcode('mobile-isbn-reader', {
+            formatsToSupport: [Html5QrcodeSupportedFormats.EAN_13],
+            verbose: false
+         });
+
+         await scanner.start(
+            { facingMode: 'environment' },
+            {
+               fps: 50,
+               qrbox: (width, height) => ({
+                  width: Math.min(300, Math.floor(width * 0.9)),
+                  height: Math.min(150, Math.floor(height * 0.6))
+               }),
+
+               videoConstraints: {
+                  facingMode: 'environment',
+                  width: { ideal: 1920 },
+                  height: { ideal: 1080 },
+               }
+            },
+            (isbn) => {
+               if ((/^97[89][0-9]{10}$/).test(isbn)) {
+                  void this.closeScanner(isbn);
+               }
+            },
+            undefined
+         );
+
+         this.scanner = scanner;
+         if (this.cameraState() === 'opening') {
+            this.cameraState.set('open');
+         }
+      } catch(error) {
+         if (this.cameraState() === 'opening') {
+            console.error('Failed to start ISBN camera scanner:', error);
+            this.cameraError.set('Kameran kunde inte öppnas. Kontrollera att webbläsaren har kamerabehörighet och försök igen.');
+            void this.closeScanner();
+         }
+      }
+   }
+
+   protected async closeScanner(isbn?: string) {
+      if (this.cameraState() === 'closed' || this.cameraState() === 'closing') {
+         return;
+      }
+
+      this.cameraState.set('closing');
+      await this.opening;
+      this.opening = undefined;
+      await this.releaseScanner();
+      if (!this.destroyed) {
+         this.cameraDialog().nativeElement.close();
+      }
+      this.cameraState.set('closed');
+
+      if (isbn && !this.destroyed) {
+         this.isbnScanned.emit(isbn);
+      }
+   }
+
+   private async releaseScanner() {
+      const scanner = this.scanner;
+      this.scanner = undefined;
+
+      if (!scanner) {
+         return;
+      }
+
+      try {
+         await scanner.stop();
+         if (!this.destroyed) {
+            scanner.clear();
+         }
+      } catch(error) {
+         console.error('Failed to close ISBN camera scanner:', error);
+      }
+   }
+
+   ngOnDestroy() {
+      this.destroyed = true;
+      void this.closeScanner();
    }
 }
