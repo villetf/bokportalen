@@ -3,6 +3,12 @@ import type { Html5Qrcode } from 'html5-qrcode';
 
 type CameraState = 'closed' | 'opening' | 'open' | 'closing';
 
+const videoConstraints: MediaTrackConstraints = {
+   facingMode: 'environment',
+   width: { ideal: 1920 },
+   height: { ideal: 1080 }
+};
+
 @Component({
    selector: 'app-mobile-barcode-scanner',
    standalone: true,
@@ -13,6 +19,10 @@ export class MobileBarcodeScanner implements OnDestroy {
    readonly isbnScanned = output<string>();
 
    protected readonly cameraState = signal<CameraState>('closed');
+   protected readonly torchAvailable = signal(false);
+   protected readonly torchEnabled = signal(false);
+   protected readonly torchChanging = signal(false);
+   protected readonly torchError = signal('');
    readonly cameraError = signal('');
 
    private readonly cameraDialog = viewChild.required<ElementRef<HTMLDialogElement>>('cameraDialog');
@@ -26,6 +36,10 @@ export class MobileBarcodeScanner implements OnDestroy {
       }
 
       this.cameraError.set('');
+      this.torchAvailable.set(false);
+      this.torchEnabled.set(false);
+      this.torchChanging.set(false);
+      this.torchError.set('');
       this.cameraDialog().nativeElement.showModal();
       this.cameraState.set('opening');
       this.opening = this.openScanner();
@@ -52,11 +66,7 @@ export class MobileBarcodeScanner implements OnDestroy {
                   height: Math.min(150, Math.floor(height * 0.6))
                }),
 
-               videoConstraints: {
-                  facingMode: 'environment',
-                  width: { ideal: 1920 },
-                  height: { ideal: 1080 },
-               }
+               videoConstraints
             },
             (isbn) => {
                if ((/^97[89][0-9]{10}$/).test(isbn)) {
@@ -68,6 +78,7 @@ export class MobileBarcodeScanner implements OnDestroy {
 
          this.scanner = scanner;
          if (this.cameraState() === 'opening') {
+            this.torchAvailable.set(this.supportsTorch(scanner));
             this.cameraState.set('open');
          }
       } catch(error) {
@@ -75,6 +86,46 @@ export class MobileBarcodeScanner implements OnDestroy {
             console.error('Failed to start ISBN camera scanner:', error);
             this.cameraError.set('Kameran kunde inte öppnas. Kontrollera att webbläsaren har kamerabehörighet och försök igen.');
             void this.closeScanner();
+         }
+      }
+   }
+
+   private supportsTorch(scanner: Html5Qrcode) {
+      try {
+         const { torch } = scanner.getRunningTrackCapabilities() as MediaTrackCapabilities & { torch?: boolean | boolean[] };
+         if (Array.isArray(torch)) {
+            return torch.includes(true) && torch.includes(false);
+         }
+         return torch === true;
+      } catch {
+         return false;
+      }
+   }
+
+   protected async toggleTorch() {
+      const scanner = this.scanner;
+      if (!scanner || this.cameraState() !== 'open' || !this.torchAvailable() || this.torchChanging()) {
+         return;
+      }
+
+      const enabled = !this.torchEnabled();
+      const torchConstraint: MediaTrackConstraintSet & { torch: boolean } = { torch: enabled };
+      this.torchError.set('');
+      this.torchChanging.set(true);
+
+      try {
+         await scanner.applyVideoConstraints({ ...videoConstraints, advanced: [torchConstraint] });
+         if (this.scanner === scanner && this.cameraState() === 'open') {
+            this.torchEnabled.set(enabled);
+         }
+      } catch(error) {
+         if (this.scanner === scanner && this.cameraState() === 'open') {
+            console.error('Failed to toggle ISBN camera torch:', error);
+            this.torchError.set('Kunde inte ändra ficklampan.');
+         }
+      } finally {
+         if (this.scanner === scanner) {
+            this.torchChanging.set(false);
          }
       }
    }
