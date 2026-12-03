@@ -17,13 +17,13 @@
                   <span class="mt-1 block text-sm text-red-500 lg:text-base">Du måste välja minst en författare.</span>
                }
             </div>
-            <i class="fa-solid fa-rotate ml-2 shrink-0 cursor-pointer p-2 active:rotate-180 active:transition-all" (click)="updateAuthorsList()"></i>
+            <button appRefreshButton aria-label="Uppdatera författare" (click)="updateAuthorsList()"></button>
          </div>
 
          <label for="bookGenres" class="mt-3">Genrer:</label>
          <div class="flex min-w-0 items-center">
             <app-array-input formControlName="genres" [displayFn]="displayGenre" [selectableItems]="allGenres()" defaultSelectText="Välj genre..." id="bookGenres" class="block min-w-0 w-full [&_select]:max-w-full"></app-array-input>
-            <i class="fa-solid fa-rotate ml-2 shrink-0 cursor-pointer p-2 active:rotate-180 active:transition-all" (click)="updateGenresList()"></i>
+            <button appRefreshButton aria-label="Uppdatera genrer" (click)="updateGenresList()"></button>
          </div>
 
          <label for="yearWritten" class="mt-3">Utgivningsår (verk):</label>
@@ -45,7 +45,7 @@
                   <option [ngValue]="language.id">{{ language.name }}</option>
                }
             </select>
-            <i class="fa-solid fa-rotate ml-2 shrink-0 cursor-pointer p-2 active:rotate-180 active:transition-all" (click)="updateLanguagesList()"></i>
+            <button appRefreshButton aria-label="Uppdatera språk" (click)="updateLanguagesList()"></button>
          </div>
 
          <label for="originalLanguage" class="mt-3">Originalspråk:</label>
@@ -55,7 +55,7 @@
                   <option [ngValue]="language.id">{{ language.name }}</option>
                }
             </select>
-            <i class="fa-solid fa-rotate ml-2 shrink-0 cursor-pointer p-2 active:rotate-180 active:transition-all" (click)="updateLanguagesList()"></i>
+            <button appRefreshButton aria-label="Uppdatera originalspråk" (click)="updateLanguagesList()"></button>
          </div>
 
          <label for="format" class="mt-3">Format:</label>
