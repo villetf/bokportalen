@@ -4,29 +4,29 @@
          <h1 class="mb-6 text-3xl font-bold text-bookolive sm:text-4xl lg:mb-5 lg:text-5xl">LÄGG TILL FÖRFATTARE</h1>
 
          <label for="firstName">Förnamn:</label>
-         <input type="text" formControlName="firstName" class="form-text-input w-full py-2.5 lg:py-1" id="firstName" #nameInput autocorrect="off" autocapitalize="words" spellcheck="false">
+         <input type="text" formControlName="firstName" class="form-text-input w-full h-11.5 lg:h-8.5" id="firstName" #nameInput autocorrect="off" autocapitalize="words" spellcheck="false">
          @if (form.get('firstName')?.invalid && formIsSubmitted && form.get('firstName')?.errors?.['required']) {
             <span class="mb-3 text-sm text-red-500 lg:mb-0 lg:text-base">Förnamn är obligatoriskt. Om bara ett namn finns, sätt det som förnamn.</span>
          }
 
          <label for="lastName" class="mt-3">Efternamn:</label>
-         <input type="text" formControlName="lastName" class="form-text-input w-full py-2.5 lg:py-1" id="lastName" autocorrect="off" autocapitalize="words" spellcheck="false">
+         <input type="text" formControlName="lastName" class="form-text-input w-full h-11.5 lg:h-8.5" id="lastName" autocorrect="off" autocapitalize="words" spellcheck="false">
 
          <label for="gender" class="mt-3">Kön:</label>
-         <select formControlName="gender" id="gender" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 lg:py-1">
+         <select formControlName="gender" id="gender" class="w-full rounded-lg border border-gray-300 bg-white px-3 h-11.5 lg:h-8.5">
             <option value="Kvinna">Kvinna</option>
             <option value="Man">Man</option>
             <option value="Annat">Annat</option>
          </select>
 
          <label for="birthYear" class="mt-3">Födelseår:</label>
-         <input type="number" inputmode="numeric" formControlName="birthYear" (input)="yearFieldsHaveBeenBlurred = false" (blur)="yearFieldsHaveBeenBlurred = true" [max]="this.getCurrentYear()" class="form-text-input w-full py-2.5 lg:py-1" id="birthYear">
+         <input type="number" inputmode="numeric" formControlName="birthYear" (input)="yearFieldsHaveBeenBlurred = false" (blur)="yearFieldsHaveBeenBlurred = true" [max]="this.getCurrentYear()" class="form-text-input w-full h-11.5 lg:h-8.5" id="birthYear">
          @if (form.get('birthYear')?.invalid && form.get('birthYear')?.errors?.['max']) {
             <span class="mb-3 text-sm text-red-500 lg:mb-0 lg:text-base">Året kan inte vara i framtiden.</span>
          }
 
          <label for="lifeStatus" class="mt-3">Livsstatus:</label>
-         <select formControlName="lifeStatus" id="lifeStatus" (change)="onLifeStatusChange()" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 lg:py-1">
+         <select formControlName="lifeStatus" id="lifeStatus" (change)="onLifeStatusChange()" class="w-full rounded-lg border border-gray-300 bg-white px-3 h-11.5 lg:h-8.5">
             <option value="alive">Lever</option>
             <option value="deceased">Avliden</option>
             <option value="unknown">Okänd</option>
@@ -34,7 +34,7 @@
 
          @if (isDeceased) {
             <label for="deathYear" class="mt-3">Dödsår:</label>
-            <input type="number" inputmode="numeric" formControlName="deathYear" (input)="yearFieldsHaveBeenBlurred = false" (blur)="yearFieldsHaveBeenBlurred = true" [max]="this.getCurrentYear()" class="form-text-input w-full py-2.5 lg:py-1" id="deathYear">
+            <input type="number" inputmode="numeric" formControlName="deathYear" (input)="yearFieldsHaveBeenBlurred = false" (blur)="yearFieldsHaveBeenBlurred = true" [max]="this.getCurrentYear()" class="form-text-input w-full h-11.5 lg:h-8.5" id="deathYear">
             @if (form.get('deathYear')?.invalid && form.get('deathYear')?.errors?.['max']) {
                <span class="mb-3 text-sm text-red-500 lg:mb-0 lg:text-base">Året kan inte vara i framtiden.</span>
             }
@@ -44,19 +44,16 @@
          }
 
          <label for="country" class="mt-3">Land:</label>
-         <select formControlName="country" id="country" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 lg:py-1">
+         <select formControlName="country" id="country" class="w-full rounded-lg border border-gray-300 bg-white px-3 h-11.5 lg:h-8.5">
             @for (country of allCountries(); track country.id) {
                <option [ngValue]="country">{{ country.name }}</option>
             }
          </select>
 
          <label for="imageLink" class="mt-3">Bildlänk:</label>
-         <input type="url" inputmode="url" formControlName="imageLink" class="form-text-input w-full py-2.5 lg:py-1" id="imageLink" autocorrect="off" autocapitalize="off" autocomplete="url" spellcheck="false">
+         <input type="url" inputmode="url" formControlName="imageLink" class="form-text-input w-full h-11.5 lg:h-8.5" id="imageLink" autocorrect="off" autocapitalize="off" autocomplete="url" spellcheck="false">
 
-         <div class="mt-6 grid grid-cols-2 gap-3 lg:mt-5 lg:flex lg:justify-start lg:gap-10">
-            <app-button width="mobile-full" type="reset" (click)="resetForm()">Återställ</app-button>
-            <app-button width="mobile-full" type="submit">Spara</app-button>
-         </div>
+         <app-form-actions [saving]="saving()" [cancel]="cancel()" (resetRequested)="resetForm()"></app-form-actions>
       </div>
    </form>
 </div>

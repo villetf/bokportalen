@@ -9,9 +9,10 @@ import { Component, inject, Input, OnDestroy, OnInit } from '@angular/core';
 })
 export class EditPanel implements OnInit, OnDestroy {
    @Input()
-      closePanel!: () => void;
+   closePanel!: () => void;
 
    @Input() fitContent = false;
+   @Input() maxWidthRem: number | null = null;
 
    private readonly document = inject(DOCUMENT);
    private scrollPosition = 0;
@@ -27,7 +28,9 @@ export class EditPanel implements OnInit, OnDestroy {
 
    ngOnInit() {
       const window = this.document.defaultView;
-      if (!window) return;
+      if (!window) {
+         return;
+      }
 
       const bodyStyle = this.document.body.style;
       this.scrollPosition = window.scrollY;
@@ -52,7 +55,9 @@ export class EditPanel implements OnInit, OnDestroy {
 
    ngOnDestroy() {
       const window = this.document.defaultView;
-      if (!window) return;
+      if (!window) {
+         return;
+      }
 
       const bodyStyle = this.document.body.style;
       this.document.documentElement.style.overflow = this.previousDocumentOverflow;

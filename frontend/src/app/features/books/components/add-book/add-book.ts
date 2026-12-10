@@ -8,15 +8,16 @@ import { Genre } from '../../../../types/Genre.model';
 import { Language } from '../../../../types/Language.model';
 import { ArrayInput } from '../../../../shared/components/array-input/array-input';
 import { Button } from '../../../../shared/components/button/button';
+import { RefreshButton } from '../../../../shared/components/refresh-button/refresh-button';
 import { Book } from '../../../../types/Book.model';
 import { BooksService } from '../../../../services/booksService';
 import { HotToastService } from '@ngxpert/hot-toast';
-import { AddBookDTO } from '../../../../dtos/AddBookDTO';
 import { HttpErrorResponse } from '@angular/common/http';
+import { BookMetadataDialog } from '../book-metadata-dialog/book-metadata-dialog';
 
 @Component({
    selector: 'app-add-book',
-   imports: [ReactiveFormsModule, ArrayInput, Button],
+   imports: [ReactiveFormsModule, ArrayInput, Button, RefreshButton, BookMetadataDialog],
    templateUrl: './add-book.html',
    styles: ''
 })

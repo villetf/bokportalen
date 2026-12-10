@@ -1,7 +1,8 @@
-import { Component, ElementRef, signal, ViewChild } from '@angular/core';
+import { Component, ElementRef, input, output, signal, ViewChild } from '@angular/core';
+import { finalize } from 'rxjs';
 import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
 import { AuthorsService } from '../../../../services/authorsService';
-import { Button } from '../../../../shared/components/button/button';
+import { FormActions } from '../../../../shared/components/form-actions/form-actions';
 import { HotToastService } from '@ngxpert/hot-toast';
 import { Country } from '../../../../types/Country.model';
 import { CountriesService } from '../../../../services/countriesService';
@@ -11,11 +12,15 @@ import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
    selector: 'app-add-author',
-   imports: [ReactiveFormsModule, Button],
+   imports: [ReactiveFormsModule, FormActions],
    templateUrl: './add-author.html',
    styles: ''
 })
 export class AddAuthor {
+   readonly cancel = input<(() => void) | null>(null);
+   readonly created = output<Author>();
+   readonly saving = signal(false);
+
    @ViewChild('nameInput') nameInput!: ElementRef<HTMLInputElement>;
    form!: FormGroup;
    allCountries = signal<Country[]>([]);
@@ -45,7 +50,9 @@ export class AddAuthor {
    }
 
    ngAfterViewInit() {
-      this.focusTitle();
+      if (!this.cancel()) {
+         this.focusTitle();
+      }
    }
 
    resetForm() {
@@ -65,6 +72,10 @@ export class AddAuthor {
    }
 
    save() {
+      if (this.saving()) {
+         return;
+      }
+
       this.formIsSubmitted = true;
       if (this.form.valid) {
          const newAuthor: AddAuthorDTO = this.form.value;
@@ -83,12 +94,12 @@ export class AddAuthor {
             newAuthor.country = selectedCountry ?? null;
          }
 
+         this.saving.set(true);
          this.authorsService.addAuthor(newAuthor)
             .pipe(
                this.toast.observe({
                   loading: 'Lägger till författare...',
                   success: (res) => {
-                     this.resetForm();
                      return `Lade till ${(res as Author).firstName}${(res as Author).lastName ? ' ' + (res as Author).lastName : '' }!`;
                   },
                   error: (err) => {
@@ -98,9 +109,20 @@ export class AddAuthor {
 
                      return `Något gick fel vid skapande av författare: ${(err as HttpErrorResponse).message}`;
                   }
-               })
+               }),
+               finalize(() => this.saving.set(false))
             )
-            .subscribe({});
+            .subscribe({
+               next: result => {
+                  if (!this.cancel()) {
+                     this.resetForm();
+                  }
+                  this.created.emit(result as Author);
+               },
+               error: () => {
+                  // The toast displays the error.
+               }
+            });
       } else {
          this.toast.error('Formuläret är inte giltigt. Kontrollera att allt är rätt och försök igen.');
       }
