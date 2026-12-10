@@ -16,6 +16,7 @@ import { ISBNLookupResponse } from '../../../../types/ISBNLookupResponse.model';
 import { HotToastService } from '@ngxpert/hot-toast';
 import { HttpErrorResponse } from '@angular/common/http';
 import { BookCard } from '../../../books/components/book-card/book-card';
+import { BookMetadataDialog } from '../../../books/components/book-metadata-dialog/book-metadata-dialog';
 import { AddAuthorDTO } from '../../../../dtos/AddAuthorDTO';
 import { EditPanel } from '../../../../shared/components/edit-panel/edit-panel';
 import { Button } from '../../../../shared/components/button/button';
@@ -27,7 +28,7 @@ type ScanMode = 'idle' | 'choose-title' | 'editing' | 'new';
 @Component({
    selector: 'app-scan-page',
    standalone: true,
-   imports: [ReactiveFormsModule, ArrayInput, NgClass, BookCard, EditPanel, Button, RefreshButton, MobileBarcodeScanner],
+   imports: [ReactiveFormsModule, ArrayInput, NgClass, BookCard, BookMetadataDialog, EditPanel, Button, RefreshButton, MobileBarcodeScanner],
    templateUrl: './scan-page.html',
    host: { class: 'block min-h-full bg-backgroundbeige' }
 })
@@ -210,16 +211,6 @@ export class ScanPage {
       }
 
       this.openNewBook(this.lookup()!);
-   }
-
-   openAuthorForm(authorName?: string) {
-      const nextAuthorName = authorName ?? this.currentUnresolvedAuthor();
-      if (!nextAuthorName) {
-         return;
-      }
-
-      this.currentUnresolvedAuthor.set(nextAuthorName);
-      this.authorFormIsOpen.set(true);
    }
 
    closeAuthorForm() {
