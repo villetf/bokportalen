@@ -1,6 +1,7 @@
-import { Component, ElementRef, ViewChild } from '@angular/core';
+import { Component, ElementRef, input, output, signal, ViewChild } from '@angular/core';
+import { finalize } from 'rxjs';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Button } from '../../../../shared/components/button/button';
+import { FormActions } from '../../../../shared/components/form-actions/form-actions';
 import { HotToastService } from '@ngxpert/hot-toast';
 import { HttpErrorResponse } from '@angular/common/http';
 import { LanguagesService } from '../../../../services/languagesService';
@@ -8,11 +9,15 @@ import { Language } from '../../../../types/Language.model';
 
 @Component({
    selector: 'app-add-language',
-   imports: [ReactiveFormsModule, Button],
+   imports: [ReactiveFormsModule, FormActions],
    templateUrl: './add-language.html',
    styles: ''
 })
 export class AddLanguage {
+   readonly cancel = input<(() => void) | null>(null);
+   readonly created = output<Language>();
+   readonly saving = signal(false);
+
    @ViewChild('languageInput') languageInput!: ElementRef<HTMLInputElement>;
    form!: FormGroup;
    formIsSubmitted = false;
@@ -30,7 +35,9 @@ export class AddLanguage {
    }
 
    ngAfterViewInit() {
-      this.focusTitle();
+      if (!this.cancel()) {
+         this.focusTitle();
+      }
    }
 
    resetForm() {
@@ -42,16 +49,20 @@ export class AddLanguage {
    }
 
    save() {
+      if (this.saving()) {
+         return;
+      }
+
       this.formIsSubmitted = true;
       if (this.form.valid) {
          const newLanguage: Language = this.form.value;
 
+         this.saving.set(true);
          this.languagesService.addLanguage(newLanguage)
             .pipe(
                this.toast.observe({
                   loading: 'Lägger till språk...',
                   success: (res) => {
-                     this.resetForm();
                      return `Lade till språket ${(res as Language).name}!`;
                   },
                   error: (err) => {
@@ -61,9 +72,20 @@ export class AddLanguage {
 
                      return 'Något gick fel vid skapande av språk.';
                   }
-               })
+               }),
+               finalize(() => this.saving.set(false))
             )
-            .subscribe();
+            .subscribe({
+               next: result => {
+                  if (!this.cancel()) {
+                     this.resetForm();
+                  }
+                  this.created.emit(result as Language);
+               },
+               error: () => {
+                  // The toast displays the error.
+               }
+            });
       } else {
          this.toast.error('Formuläret är inte giltigt. Kontrollera att allt är rätt och försök igen.');
       }

@@ -1,0 +1,18 @@
+@let cancelAction = cancel();
+<div
+   [class]="cancelAction
+      ? 'mt-5 flex flex-wrap gap-2 max-[359px]:gap-1 max-[500px]:[&>app-button]:grow max-[500px]:[&_button]:w-full max-[500px]:[&_button]:px-0'
+      : 'mt-6 grid grid-cols-2 gap-3 lg:mt-5 lg:flex lg:justify-start lg:gap-10'"
+>
+   <app-button [width]="cancelAction ? 'auto' : 'mobile-full'" type="reset" [disabled]="saving()" (click)="resetRequested.emit()">
+      Återställ
+   </app-button>
+   <app-button [width]="cancelAction ? 'auto' : 'mobile-full'" type="submit" [disabled]="saving()">
+      Spara
+   </app-button>
+   @if (cancelAction) {
+      <app-button type="button" [outlined]="true" [disabled]="saving()" (click)="cancelAction()">
+         Avbryt
+      </app-button>
+   }
+</div>

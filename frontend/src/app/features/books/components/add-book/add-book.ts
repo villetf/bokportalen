@@ -13,10 +13,11 @@ import { Book } from '../../../../types/Book.model';
 import { BooksService } from '../../../../services/booksService';
 import { HotToastService } from '@ngxpert/hot-toast';
 import { HttpErrorResponse } from '@angular/common/http';
+import { BookMetadataDialog } from '../book-metadata-dialog/book-metadata-dialog';
 
 @Component({
    selector: 'app-add-book',
-   imports: [ReactiveFormsModule, ArrayInput, Button, RefreshButton],
+   imports: [ReactiveFormsModule, ArrayInput, Button, RefreshButton, BookMetadataDialog],
    templateUrl: './add-book.html',
    styles: ''
 })

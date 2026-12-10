@@ -19,11 +19,17 @@
             </div>
             <button appRefreshButton aria-label="Uppdatera författare" (click)="updateAuthorsList()"></button>
          </div>
+         <div>
+            <app-button type="button" [outlined]="true" (click)="metadataDialog.open('authors')">Ny författare</app-button>
+         </div>
 
          <label for="bookGenres" class="mt-3">Genrer:</label>
          <div class="flex min-w-0 items-center">
             <app-array-input formControlName="genres" [displayFn]="displayGenre" [selectableItems]="allGenres()" defaultSelectText="Välj genre..." id="bookGenres" class="block min-w-0 w-full [&_select]:max-w-full"></app-array-input>
             <button appRefreshButton aria-label="Uppdatera genrer" (click)="updateGenresList()"></button>
+         </div>
+         <div>
+            <app-button type="button" [outlined]="true" (click)="metadataDialog.open('genres')">Ny genre</app-button>
          </div>
 
          <label for="yearWritten" class="mt-3">Utgivningsår (verk):</label>
@@ -47,6 +53,9 @@
             </select>
             <button appRefreshButton aria-label="Uppdatera språk" (click)="updateLanguagesList()"></button>
          </div>
+         <div>
+            <app-button type="button" [outlined]="true" (click)="metadataDialog.open('language')">Nytt språk</app-button>
+         </div>
 
          <label for="originalLanguage" class="mt-3">Originalspråk:</label>
          <div class="flex min-w-0 items-center">
@@ -56,6 +65,9 @@
                }
             </select>
             <button appRefreshButton aria-label="Uppdatera originalspråk" (click)="updateLanguagesList()"></button>
+         </div>
+         <div>
+            <app-button type="button" [outlined]="true" (click)="metadataDialog.open('originalLanguage')">Nytt språk</app-button>
          </div>
 
          <label for="format" class="mt-3">Format:</label>
@@ -88,4 +100,11 @@
          </div>
       </div>
    </form>
+   <app-book-metadata-dialog
+      #metadataDialog
+      [form]="form"
+      [(authors)]="allAuthors"
+      [(genres)]="allGenres"
+      [(languages)]="allLanguages"
+   ></app-book-metadata-dialog>
 </div>
