@@ -4,7 +4,7 @@
          <h1 class="mb-6 text-3xl font-bold text-bookolive sm:text-4xl lg:mb-5 lg:text-5xl">LÄGG TILL BOK</h1>
 
          <label for="bookTitle">Titel:</label>
-         <input type="text" name="bookTitle" formControlName="title" class="form-text-input w-full py-2.5 lg:py-1" id="bookTitle" #titleInput autocorrect="off" autocapitalize="sentences" spellcheck="false">
+         <input type="text" name="bookTitle" formControlName="title" class="form-text-input w-full h-11.5 lg:h-8.5" id="bookTitle" #titleInput autocorrect="off" autocapitalize="sentences" spellcheck="false">
          @if (form.get('title')?.invalid && formIsSubmitted && form.get('title')?.errors?.['required']) {
             <span class="mb-3 text-sm text-red-500 lg:mb-0 lg:text-base">Titel är obligatorisk.</span>
          }
@@ -12,7 +12,7 @@
          <label for="bookAuthors" class="mt-3">Författare:</label>
          <div class="flex min-w-0 items-center">
             <div class="min-w-0 w-full">
-               <app-array-input formControlName="authors" [displayFn]="displayAuthor" [selectableItems]="allAuthors().slice().sort(compareAuthorsByLastName)" defaultSelectText="Välj författare..." id="bookAuthors" class="block min-w-0 w-full [&_select]:max-w-full"></app-array-input>
+               <app-array-input formControlName="authors" [displayFn]="displayAuthor" [selectableItems]="allAuthors().slice().sort(compareAuthorsByLastName)" defaultSelectText="Välj författare..." id="bookAuthors" class="block min-w-0 w-full [&_select]:max-w-full [&_select]:h-11.5 lg:[&_select]:h-8.5"></app-array-input>
                @if (form.get('authors')?.invalid && formIsSubmitted && (form.get('authors')?.errors?.['required'] || form.get('authors')?.errors?.['minLength'])) {
                   <span class="mt-1 block text-sm text-red-500 lg:text-base">Du måste välja minst en författare.</span>
                }
@@ -25,7 +25,7 @@
 
          <label for="bookGenres" class="mt-3">Genrer:</label>
          <div class="flex min-w-0 items-center">
-            <app-array-input formControlName="genres" [displayFn]="displayGenre" [selectableItems]="allGenres()" defaultSelectText="Välj genre..." id="bookGenres" class="block min-w-0 w-full [&_select]:max-w-full"></app-array-input>
+            <app-array-input formControlName="genres" [displayFn]="displayGenre" [selectableItems]="allGenres()" defaultSelectText="Välj genre..." id="bookGenres" class="block min-w-0 w-full [&_select]:max-w-full [&_select]:h-11.5 lg:[&_select]:h-8.5"></app-array-input>
             <button appRefreshButton aria-label="Uppdatera genrer" (click)="updateGenresList()"></button>
          </div>
          <div>
@@ -33,20 +33,20 @@
          </div>
 
          <label for="yearWritten" class="mt-3">Utgivningsår (verk):</label>
-         <input type="number" inputmode="numeric" formControlName="yearWritten" [max]="this.getCurrentYear()" class="form-text-input w-full py-2.5 lg:py-1" id="yearWritten">
+         <input type="number" inputmode="numeric" formControlName="yearWritten" [max]="this.getCurrentYear()" class="form-text-input w-full h-11.5 lg:h-8.5" id="yearWritten">
          @if (form.get('yearWritten')?.invalid && form.get('yearWritten')?.errors?.['max']) {
             <span class="mb-3 text-sm text-red-500 lg:mb-0 lg:text-base">Året kan inte vara i framtiden.</span>
          }
 
          <label for="editionPublishedYear" class="mt-3">Utgivningsår (upplaga):</label>
-         <input type="number" inputmode="numeric" formControlName="editionPublishedYear" [max]="this.getCurrentYear()" class="form-text-input w-full py-2.5 lg:py-1" id="editionPublishedYear">
+         <input type="number" inputmode="numeric" formControlName="editionPublishedYear" [max]="this.getCurrentYear()" class="form-text-input w-full h-11.5 lg:h-8.5" id="editionPublishedYear">
          @if (form.get('editionPublishedYear')?.invalid && form.get('editionPublishedYear')?.errors?.['max']) {
             <span class="mb-3 text-sm text-red-500 lg:mb-0 lg:text-base">Året kan inte vara i framtiden.</span>
          }
 
          <label for="language" class="mt-3">Språk:</label>
          <div class="flex min-w-0 items-center">
-            <select formControlName="language" id="language" class="min-w-0 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 lg:py-1">
+            <select formControlName="language" id="language" class="min-w-0 w-full rounded-lg border border-gray-300 bg-white px-3 h-11.5 lg:h-8.5">
                @for (language of allLanguages(); track language.id) {
                   <option [ngValue]="language.id">{{ language.name }}</option>
                }
@@ -59,7 +59,7 @@
 
          <label for="originalLanguage" class="mt-3">Originalspråk:</label>
          <div class="flex min-w-0 items-center">
-            <select formControlName="originalLanguage" id="originalLanguage" class="min-w-0 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 lg:py-1">
+            <select formControlName="originalLanguage" id="originalLanguage" class="min-w-0 w-full rounded-lg border border-gray-300 bg-white px-3 h-11.5 lg:h-8.5">
                @for (language of allLanguages(); track language.id) {
                   <option [ngValue]="language.id">{{ language.name }}</option>
                }
@@ -71,7 +71,7 @@
          </div>
 
          <label for="format" class="mt-3">Format:</label>
-         <select formControlName="format" id="format" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 lg:py-1">
+         <select formControlName="format" id="format" class="w-full rounded-lg border border-gray-300 bg-white px-3 h-11.5 lg:h-8.5">
             <option value="Danskt band">Danskt band</option>
             <option value="Flexband">Flexband</option>
             <option value="Häftad">Häftad</option>
@@ -81,13 +81,13 @@
          </select>
 
          <label for="isbn" class="mt-3">ISBN:</label>
-         <input type="text" inputmode="numeric" formControlName="isbn" class="form-text-input w-full py-2.5 lg:py-1" id="isbn" autocorrect="off" autocapitalize="off" spellcheck="false">
+         <input type="text" inputmode="numeric" formControlName="isbn" class="form-text-input w-full h-11.5 lg:h-8.5" id="isbn" autocorrect="off" autocapitalize="off" spellcheck="false">
          @if (form.get('isbn')?.invalid && formIsSubmitted && form.get('isbn')?.errors?.['pattern']) {
             <span class="mb-3 text-sm text-red-500 lg:mb-0 lg:text-base">ISBN får inte innehålla bokstäver.</span>
          }
 
          <label for="coverLink" class="mt-3">Länk till omslag:</label>
-         <input type="url" inputmode="url" formControlName="coverLink" class="form-text-input w-full py-2.5 lg:py-1" id="coverLink" autocorrect="off" autocapitalize="off" autocomplete="url" spellcheck="false">
+         <input type="url" inputmode="url" formControlName="coverLink" class="form-text-input w-full h-11.5 lg:h-8.5" id="coverLink" autocorrect="off" autocapitalize="off" autocomplete="url" spellcheck="false">
 
          <label class="mt-4 inline-flex min-h-11 items-center rounded-lg lg:mt-0">
             <input type="checkbox" formControlName="addToShelf" class="size-5" />
