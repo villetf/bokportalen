@@ -16,9 +16,11 @@ import { ISBNLookupResponse } from '../../../../types/ISBNLookupResponse.model';
 import { HotToastService } from '@ngxpert/hot-toast';
 import { HttpErrorResponse } from '@angular/common/http';
 import { BookCard } from '../../../books/components/book-card/book-card';
+import { BookMetadataDialog } from '../../../books/components/book-metadata-dialog/book-metadata-dialog';
 import { AddAuthorDTO } from '../../../../dtos/AddAuthorDTO';
 import { EditPanel } from '../../../../shared/components/edit-panel/edit-panel';
 import { Button } from '../../../../shared/components/button/button';
+import { RefreshButton } from '../../../../shared/components/refresh-button/refresh-button';
 import { MobileBarcodeScanner } from '../../components/mobile-barcode-scanner/mobile-barcode-scanner';
 
 type ScanMode = 'idle' | 'choose-title' | 'editing' | 'new';
@@ -26,7 +28,7 @@ type ScanMode = 'idle' | 'choose-title' | 'editing' | 'new';
 @Component({
    selector: 'app-scan-page',
    standalone: true,
-   imports: [ReactiveFormsModule, ArrayInput, NgClass, BookCard, EditPanel, Button, MobileBarcodeScanner],
+   imports: [ReactiveFormsModule, ArrayInput, NgClass, BookCard, BookMetadataDialog, EditPanel, Button, RefreshButton, MobileBarcodeScanner],
    templateUrl: './scan-page.html',
    host: { class: 'block min-h-full bg-backgroundbeige' }
 })
@@ -40,7 +42,6 @@ export class ScanPage {
    lookup = signal<ISBNLookupResponse | null>(null);
    scanMode = signal<ScanMode>('idle');
    searchError = signal('');
-   noInfoFound = signal(false);
    selectedBook = signal<Book | null>(null);
    titleMatches = signal<Book[]>([]);
    selectedTitleBookId = signal<number | null>(null);
@@ -129,7 +130,6 @@ export class ScanPage {
 
       this.searching.set(true);
       this.searchError.set('');
-      this.noInfoFound.set(false);
       this.lookup.set(null);
       this.scanMode.set('idle');
       this.titleMatches.set([]);
@@ -142,13 +142,28 @@ export class ScanPage {
       this.formIsSubmitted = false;
 
       try {
-         const [lookup, books] = await Promise.all([
-            firstValueFrom(this.booksService.searchBookByIsbn(isbn)),
+         const [lookupResult, books] = await Promise.all([
+            firstValueFrom(this.booksService.searchBookByIsbn(isbn)).catch(error => {
+               console.error('Failed to look up ISBN metadata:', error);
+               return null;
+            }),
             firstValueFrom(this.booksService.getAllBooksWithShelfStatus())
          ]);
 
          this.allBooks = books;
-         this.searchedBooks = books;
+
+         const lookup = lookupResult?.found ? lookupResult : {
+            isbn,
+            found: false,
+            title: null,
+            subtitle: null,
+            authors: [],
+            publishedYear: null,
+            language: null,
+            categories: [],
+            coverLink: null,
+            sources: { googleBooks: false, openLibrary: false }
+         };
 
          this.lookup.set(lookup);
          this.updateAuthorQueue(this.collectUnresolvedAuthors(lookup.authors));
@@ -156,11 +171,6 @@ export class ScanPage {
          const isbnMatch = books.find(book => this.normalizeIsbn(book.isbn) === isbn);
          if (isbnMatch) {
             this.openExistingBook(isbnMatch, lookup);
-            return;
-         }
-
-         if (!lookup.found) {
-            this.noInfoFound.set(true);
             return;
          }
 
@@ -201,16 +211,6 @@ export class ScanPage {
       }
 
       this.openNewBook(this.lookup()!);
-   }
-
-   openAuthorForm(authorName?: string) {
-      const nextAuthorName = authorName ?? this.currentUnresolvedAuthor();
-      if (!nextAuthorName) {
-         return;
-      }
-
-      this.currentUnresolvedAuthor.set(nextAuthorName);
-      this.authorFormIsOpen.set(true);
    }
 
    closeAuthorForm() {
@@ -409,28 +409,19 @@ export class ScanPage {
       this.allLanguages.set(await this.languagesService.getAllLanguages());
    }
 
+   openBookChoices() {
+      this.searchedBooks = this.allBooks;
+      this.showBookChoices.set(true);
+   }
+
+   closeBookChoices = () => this.showBookChoices.set(false);
+
    searchBooks(searchString: string) {
-      this.searchedBooks = [];
-
-      if (searchString === '') {
-         this.searchedBooks = this.allBooks;
-         return;
-      }
-
-      searchString = searchString.toLowerCase();
-
-      this.allBooks.forEach(book => {
-         if (book.title.toLowerCase().includes(searchString)) {
-            this.searchedBooks.push(book);
-            return;
-         }
-
-         book.authors.forEach(author => {
-            if (author.firstName.toLowerCase().includes(searchString) || author.lastName.toLowerCase().includes(searchString)) {
-               this.searchedBooks.push(book);
-            }
-         });
-      });
+      const query = this.normalizeString(searchString);
+      this.searchedBooks = this.allBooks.filter(book => this.normalizeTitle(book.title).includes(query) ||
+         book.authors.some(author => this.normalizeString(`${author.firstName} ${author.lastName ?? ''}`).includes(query)
+         )
+      );
    }
 
    get searchSummary() {
@@ -457,14 +448,23 @@ export class ScanPage {
       return this.apiAutofilledFields().includes(field);
    }
 
-   public openExistingBook(book: Book, lookup: ISBNLookupResponse) {
+   selectExistingBook(book: Book) {
+      const lookup = this.lookup();
+      if (lookup) {
+         this.openExistingBook(book, lookup);
+         this.closeBookChoices();
+      }
+   }
+
+   private openExistingBook(book: Book, lookup: ISBNLookupResponse) {
       this.selectedBook.set(book);
       this.currentBookInShelf.set(Boolean(book.inShelf));
       this.apiAutofilledFields.set(this.detectAutofilledFields(book, lookup));
       this.scanMode.set('editing');
       this.titleMatches.set([]);
       this.selectedTitleBookId.set(null);
-      this.form.patchValue(this.buildFormValues(book, lookup));
+      this.formIsSubmitted = false;
+      this.form.reset(this.buildFormValues(book, lookup));
    }
 
    private openNewBook(lookup: ISBNLookupResponse) {
@@ -474,7 +474,7 @@ export class ScanPage {
       this.scanMode.set('new');
       this.titleMatches.set([]);
       this.selectedTitleBookId.set(null);
-      this.form.patchValue(this.buildFormValues(null, lookup));
+      this.form.reset(this.buildFormValues(null, lookup));
    }
 
    private detectAutofilledFields(baseBook: Book, lookup: ISBNLookupResponse) {
@@ -500,7 +500,7 @@ export class ScanPage {
          fields.push('genre');
       }
 
-      if (baseBook.isbn == null && (lookup.isbn != null || this.toIsbnNumberOrNull(this.searchIsbn()) != null) ) {
+      if (baseBook.isbn == null && lookup.isbn) {
          fields.push('ISBN');
       }
 
@@ -512,12 +512,6 @@ export class ScanPage {
    }
 
    private buildFormValues(baseBook: Book | null, lookup: ISBNLookupResponse) {
-      const isbn = baseBook?.isbn != null
-         ? baseBook.isbn
-         : lookup.isbn
-            ? lookup.isbn
-            : this.toIsbnNumberOrNull(this.searchIsbn());
-
       return {
          title: baseBook?.title?.trim() ? baseBook.title : lookup.title ?? '',
          authors: baseBook?.authors?.length ? baseBook.authors : this.matchAuthors(lookup.authors),
@@ -527,7 +521,7 @@ export class ScanPage {
          language: baseBook?.language?.id ?? this.matchLanguageId(lookup.language),
          originalLanguage: baseBook?.originalLanguage?.id ?? null,
          format: baseBook?.format ?? null,
-         isbn,
+         isbn: baseBook?.isbn ?? lookup.isbn,
          coverLink: baseBook?.coverLink || lookup.coverLink || null,
          addToShelf: baseBook ? false : true
       };

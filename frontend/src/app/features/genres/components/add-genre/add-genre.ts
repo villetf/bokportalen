@@ -1,6 +1,7 @@
-import { Component, ElementRef, ViewChild } from '@angular/core';
+import { Component, ElementRef, input, output, signal, ViewChild } from '@angular/core';
+import { finalize } from 'rxjs';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Button } from '../../../../shared/components/button/button';
+import { FormActions } from '../../../../shared/components/form-actions/form-actions';
 import { HotToastService } from '@ngxpert/hot-toast';
 import { Genre } from '../../../../types/Genre.model';
 import { GenresService } from '../../../../services/genresService';
@@ -8,11 +9,15 @@ import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
    selector: 'app-add-genre',
-   imports: [ReactiveFormsModule, Button],
+   imports: [ReactiveFormsModule, FormActions],
    templateUrl: './add-genre.html',
    styles: ''
 })
 export class AddGenre {
+   readonly cancel = input<(() => void) | null>(null);
+   readonly created = output<Genre>();
+   readonly saving = signal(false);
+
    @ViewChild('genreInput') genreInput!: ElementRef<HTMLInputElement>;
    form!: FormGroup;
    formIsSubmitted = false;
@@ -30,7 +35,9 @@ export class AddGenre {
    }
 
    ngAfterViewInit() {
-      this.focusTitle();
+      if (!this.cancel()) {
+         this.focusTitle();
+      }
    }
 
    resetForm() {
@@ -42,16 +49,20 @@ export class AddGenre {
    }
 
    save() {
+      if (this.saving()) {
+         return;
+      }
+
       this.formIsSubmitted = true;
       if (this.form.valid) {
          const newGenre: Genre = this.form.value;
 
+         this.saving.set(true);
          this.genresService.addGenre(newGenre)
             .pipe(
                this.toast.observe({
                   loading: 'Lägger till genre...',
                   success: (res) => {
-                     this.resetForm();
                      return `Lade till genren ${(res as Genre).name}!`;
                   },
                   error: (err) => {
@@ -61,9 +72,20 @@ export class AddGenre {
 
                      return 'Något gick fel vid skapande av genre.';
                   }
-               })
+               }),
+               finalize(() => this.saving.set(false))
             )
-            .subscribe();
+            .subscribe({
+               next: result => {
+                  if (!this.cancel()) {
+                     this.resetForm();
+                  }
+                  this.created.emit(result as Genre);
+               },
+               error: () => {
+                  // The toast displays the error.
+               }
+            });
       } else {
          this.toast.error('Formuläret är inte giltigt. Kontrollera att allt är rätt och försök igen.');
       }

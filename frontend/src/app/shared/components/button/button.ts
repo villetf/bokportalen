@@ -7,8 +7,8 @@ import { Component, Input } from '@angular/core';
    templateUrl: './button.html',
    host: {
       class: 'inline-block max-w-full',
-      '[class.w-full]': "width !== 'auto'",
-      '[class.lg:w-auto]': "width === 'mobile-full'"
+      '[class.w-full]': 'width !== \'auto\'',
+      '[class.lg:w-auto]': 'width === \'mobile-full\''
    }
 })
 export class Button {

@@ -9,10 +9,7 @@
             <span class="text-sm text-red-500 lg:text-base">Genrenamn är obligatoriskt.</span>
          }
 
-         <div class="mt-6 grid grid-cols-2 gap-3 lg:mt-5 lg:flex lg:justify-start lg:gap-10">
-            <app-button width="mobile-full" type="reset" (click)="resetForm()">Återställ</app-button>
-            <app-button width="mobile-full" type="submit">Spara</app-button>
-         </div>
+         <app-form-actions [saving]="saving()" [cancel]="cancel()" (resetRequested)="resetForm()"></app-form-actions>
       </div>
    </form>
 </div>
