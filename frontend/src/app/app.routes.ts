@@ -12,6 +12,7 @@ import { ResetPassword } from './features/auth/pages/reset-password/reset-passwo
 import { VerifyEmail } from './features/auth/pages/verify-email/verify-email';
 import { SettingsPage } from './features/settings/pages/settings-page/settings-page';
 import { ScanPage } from './features/scan/pages/scan-page/scan-page';
+import { FaqPage } from './features/faq/pages/faq-page/faq-page';
 
 export const routes: Routes = [
    // { path: '', component: HomePage },
@@ -26,6 +27,7 @@ export const routes: Routes = [
    { path: 'login', data: { headerTitle: 'Logga in' }, component: LogIn },
    { path: 'reset-password', data: { headerTitle: 'Återställ lösenord' }, component: ResetPassword},
    { path: 'register/verify-email', data: { headerTitle: 'Verifiera e-post' }, component: VerifyEmail },
+   { path: 'faq', data: { headerTitle: 'Vanliga frågor' }, component: FaqPage },
    { path: 'settings', data: { headerTitle: 'Inställningar' }, component: SettingsPage, canActivate: [AuthGuard] },
    { path: 'profile', pathMatch: 'full', redirectTo: 'settings' },
    { path: 'scan', data: { headerTitle: 'Skanna' }, component: ScanPage, canActivate: [AuthGuard] }
