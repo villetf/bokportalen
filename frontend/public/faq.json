@@ -1,0 +1,34 @@
+[
+   {
+      "question": "Vad är Bokportalen?",
+      "answer": "Bokportalen är en tjänst som hjälper dig att hålla reda på vilka böcker du har. Genom att digitalisera din bokhylla kan du enkelt söka i den, se statistik och mycket mer."
+   },
+   {
+      "question": "Vad är skillnaden mellan Bokportalen och tjänster som Goodreads?",
+      "answer": "Bokportalen är inte ett socialt medium, utan ett verktyg för att hålla koll på de böcker du faktiskt äger."
+   },
+   {
+      "question": "Vad är skillnaden mellan Min bokhylla och Bokarkivet?",
+      "answer": "Bokarkivet innehåller alla böcker som användare någonsin har lagt till, och fylls konstant på. Min bokhylla innehåller de böcker man själv äger, och kan fyllas på eller minska i storlek. Du lägger till böcker i bokhyllan från arkivet. Om boken inte finns i arkivet lägger du till den, så hamnar den både i arkivet och bokhyllan."
+   },
+   {
+      "question": "När ska jag radera en bok från bokarkivet?",
+      "answer": "Böcker ska bara raderas ur arkivet i undantagsfall. Det kan vara ifall en bok har lagts till av misstag, och inte motsvarar en bok som finns i verkligheten. Om du vill ta bort en bok från din bokhylla ska du inte radera boken, utan bara ta bort den från bokhyllan."
+   },
+   {
+      "question": "Hur kan det finnas två exemplar av samma bok?",
+      "answer": "Eftersom böcker ges ut i olika upplagor som skiljer sig på olika sätt så kan man ha flera upplagor av samma bok i Bokportalen. Det som är unikt för varje bok är dess ISBN, vilket innebär att det inte kan finnas två böcker med samma ISBN."
+   },
+   {
+      "question": "Vad gör jag om jag har två exakt likadana böcker?",
+      "answer": "Om du har två exakt likadana böcker (med samma ISBN) så ska du öka fältet \"Antal exemplar\". Om böcker har olika ISBN ska du lägga till dem som två separata böcker."
+   },
+   {
+      "question": "Hur kan jag skanna böcker?",
+      "answer": "Det enklaste sättet att skanna böcker är att använda mobilen. Du öppnar bara Bokportalen i mobilen, går till Skanna och trycker på kamerasymbolen. Du kan också använda en fysisk streckkodsläsare, eller skriva in ISBN-numret manuellt."
+   },
+   {
+      "question": "Är mina inloggningsuppgifter verkligen säkra hos er?",
+      "answer": "Bokportalen använder sig av en extern tjänst hos Google för att sköta inloggningar. Det innebär att ditt lösenord aldrig lagras, eller ens behandlas, av oss."
+   }
+]
