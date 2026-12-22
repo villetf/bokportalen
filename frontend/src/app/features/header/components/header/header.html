@@ -1,7 +1,7 @@
 @if (auth.emailVerified$ | async) {
    @if (placement === 'top') {
       <header class="hidden h-18 w-full items-center bg-headerbrown px-6 lg:flex xl:h-23">
-         <div class="flex min-w-0 flex-1 items-center gap-[clamp(1.5rem,6vw,7.5rem)] pl-[clamp(1rem,4vw,3.5rem)]">
+         <div class="flex min-w-0 flex-1 items-center gap-[clamp(1.5rem,4vw,7.5rem)] pl-[clamp(1rem,4vw,3.5rem)] xl:gap-[clamp(1.5rem,6vw,7.5rem)]">
             <a routerLink="/books" class="shrink-0 whitespace-nowrap text-3xl text-backgroundbeige">MIN BOKHYLLA</a>
             <a routerLink="/books/archive" class="shrink-0 whitespace-nowrap text-3xl text-backgroundbeige">BOKARKIV</a>
             <a routerLink="/scan" class="shrink-0 whitespace-nowrap text-3xl text-backgroundbeige">SKANNA</a>
@@ -10,19 +10,22 @@
          </div>
 
          @if (auth.user$ | async; as user) {
-            <a routerLink="/settings" aria-label="Inställningar" class="ml-6 flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-backgroundbeige font-semibold text-headerbrown shadow focus-visible:outline-2 focus-visible:outline-backgroundbeige">
-               @if (user.photoURL) {
-                  <img [src]="user.photoURL" alt="" class="size-full object-cover" />
-               } @else {
-                  <span class="cabin-font">{{ userInitials() }}</span>
-               }
-            </a>
+            <div class="ml-6 flex shrink-0 items-center gap-4">
+               <a routerLink="/faq" routerLinkActive="" ariaCurrentWhenActive="page" class="inline-flex min-h-11 items-center whitespace-nowrap text-xl text-backgroundbeige/80 hover:text-backgroundbeige focus-visible:outline-2 focus-visible:outline-backgroundbeige">FAQ</a>
+               <a routerLink="/settings" aria-label="Inställningar" class="flex size-12 items-center justify-center overflow-hidden rounded-full bg-backgroundbeige font-semibold text-headerbrown shadow focus-visible:outline-2 focus-visible:outline-backgroundbeige">
+                  @if (user.photoURL) {
+                     <img [src]="user.photoURL" alt="" class="size-full object-cover" />
+                  } @else {
+                     <span class="cabin-font">{{ userInitials() }}</span>
+                  }
+               </a>
+            </div>
          }
       </header>
       <header class="grid min-h-20 grid-cols-[3rem_minmax(0,1fr)_3rem] items-center gap-3 bg-headerbrown px-5 text-backgroundbeige pt-[env(safe-area-inset-top)] lg:hidden">
-         <span class="col-start-2 text-center text-3xl uppercase alumni-font">{{ pageTitle$ | async }}</span>
          @if (auth.user$ | async; as user) {
-            <a routerLink="/settings" aria-label="Inställningar" class="flex size-12 items-center justify-center overflow-hidden rounded-full bg-backgroundbeige font-semibold text-headerbrown focus-visible:outline-2 focus-visible:outline-backgroundbeige">
+            <a routerLink="/faq" routerLinkActive="" ariaCurrentWhenActive="page" aria-label="Vanliga frågor" class="col-start-1 row-start-1 flex size-12 items-center justify-center text-lg text-backgroundbeige/80 hover:text-backgroundbeige focus-visible:outline-2 focus-visible:outline-backgroundbeige">FAQ</a>
+            <a routerLink="/settings" aria-label="Inställningar" class="col-start-3 row-start-1 flex size-12 items-center justify-center overflow-hidden rounded-full bg-backgroundbeige font-semibold text-headerbrown focus-visible:outline-2 focus-visible:outline-backgroundbeige">
                @if (user.photoURL) {
                   <img [src]="user.photoURL" alt="" class="size-full object-cover" />
                } @else {
@@ -30,6 +33,7 @@
                }
             </a>
          }
+         <span class="col-start-2 row-start-1 text-center text-3xl uppercase alumni-font">{{ pageTitle$ | async }}</span>
       </header>
    }
    @if (placement === 'bottom') {
@@ -49,9 +53,11 @@
             <a routerLink="/login" class="shrink-0 whitespace-nowrap text-3xl text-backgroundbeige">LOGGA IN</a>
             <a routerLink="/register" class="shrink-0 whitespace-nowrap text-3xl text-backgroundbeige">SKAPA KONTO</a>
          </div>
+         <a routerLink="/faq" routerLinkActive="" ariaCurrentWhenActive="page" aria-label="Vanliga frågor" class="flex size-12 shrink-0 items-center justify-center text-xl text-backgroundbeige/80 hover:text-backgroundbeige focus-visible:outline-2 focus-visible:outline-backgroundbeige">FAQ</a>
       </header>
-      <header class="flex min-h-23 items-center justify-center bg-headerbrown px-5 text-backgroundbeige pt-[env(safe-area-inset-top)] lg:hidden">
-         <span class="text-3xl uppercase alumni-font">{{ pageTitle$ | async }}</span>
+      <header class="grid min-h-23 grid-cols-[3rem_minmax(0,1fr)_3rem] items-center gap-3 bg-headerbrown px-5 text-backgroundbeige pt-[env(safe-area-inset-top)] lg:hidden">
+         <span class="col-start-2 text-center text-3xl uppercase alumni-font">{{ pageTitle$ | async }}</span>
+         <a routerLink="/faq" routerLinkActive="" ariaCurrentWhenActive="page" aria-label="Vanliga frågor" class="col-start-3 flex size-12 items-center justify-center text-lg text-backgroundbeige/80 hover:text-backgroundbeige focus-visible:outline-2 focus-visible:outline-backgroundbeige">FAQ</a>
       </header>
    }
    @if (placement === 'bottom') {

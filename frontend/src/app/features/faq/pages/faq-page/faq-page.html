@@ -1,0 +1,45 @@
+<section aria-labelledby="faq-heading" class="amiri-font mx-auto w-full max-w-2xl px-6 pb-10 pt-29 sm:pt-30 lg:py-10">
+   <h1 id="faq-heading" class="mb-6 text-3xl font-semibold text-bookolive sm:text-4xl">Vanliga frågor</h1>
+
+   @if (entries(); as items) {
+      @if (items.length) {
+         <ul role="list" class="space-y-3">
+            @for (item of items; track $index) {
+               @let expanded = expandedEntries().has($index);
+               @let answerId = 'faq-answer-' + $index;
+
+               <li class="rounded-2xl bg-white">
+                  <button
+                     type="button"
+                     class="group cabin-font flex min-h-16 w-full cursor-pointer items-center justify-between gap-4 rounded-2xl px-5 py-4 text-left text-lg font-semibold wrap-anywhere text-bookolive-dark hover:bg-bookolive/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-bookolive"
+                     [attr.aria-expanded]="expanded"
+                     [attr.aria-controls]="answerId"
+                     (click)="toggleEntry($index)">
+                     {{ item.question }}
+                     <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-backgroundbeige text-bookolive" aria-hidden="true">
+                        <svg class="size-4 group-aria-expanded:rotate-180 motion-safe:transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                           <path d="m6 9 6 6 6-6" />
+                        </svg>
+                     </span>
+                  </button>
+                  <div
+                     class="grid grid-rows-[0fr] data-[expanded=true]:grid-rows-[1fr] motion-safe:transition-[grid-template-rows] motion-safe:duration-240 motion-safe:ease-in-out"
+                     [attr.data-expanded]="expanded"
+                     [id]="answerId"
+                     [inert]="!expanded">
+                     <div class="overflow-hidden">
+                        <p class="amiri-font mx-5 border-t border-bookolive/15 py-4 text-lg leading-relaxed wrap-anywhere whitespace-pre-line">{{ item.answer }}</p>
+                     </div>
+                  </div>
+               </li>
+            }
+         </ul>
+      } @else {
+         <p class="text-gray-700">Det finns inga vanliga frågor att visa just nu.</p>
+      }
+   } @else if (entries() === null) {
+      <p role="alert" class="text-gray-700">Vanliga frågor kunde inte laddas. Ladda om sidan för att försöka igen.</p>
+   } @else {
+      <p role="status" class="text-gray-700">Laddar vanliga frågor…</p>
+   }
+</section>
