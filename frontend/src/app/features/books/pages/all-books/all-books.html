@@ -1,7 +1,6 @@
 <div class="relative flex flex-col flex-1 min-w-0 mx-4 sm:ml-25 sm:mr-15 lg:h-full lg:overflow-hidden">
    <div #scrollContainer
-      class="relative grid content-start grid-cols-3 sm:grid-cols-4 xl:grid-cols-5 gap-x-2 gap-y-6 sm:gap-4 overflow-visible lg:flex-1 lg:min-h-0 lg:overflow-y-auto lg:overflow-x-hidden lg:overscroll-contain lg:scroll-pt-0"
-      [style.padding-top.px]="toolbarSpacerHeight()"
+      class="relative overflow-visible lg:flex-1 lg:min-h-0 lg:overflow-y-auto lg:overflow-x-hidden lg:overscroll-contain lg:scroll-pt-0"
       (scroll)="onBooksScroll($event)">
       <div
          #toolbar
@@ -27,7 +26,7 @@
             [style.grid-template-rows]="controlsVisibility() + 'fr'">
             <div class="min-h-0 overflow-hidden" [class.overflow-visible]="titleVisibility() > 0.5">
                <div
-                  class="flex flex-col lg:flex-row lg:justify-between gap-4 pb-5 lg:pb-8"
+                  class="flex flex-col gap-3 pb-4 lg:flex-row lg:flex-wrap lg:justify-between lg:pb-6"
                   [style.margin-top.px]="toolbarTitleGap * titleVisibility()"
                   [style.padding-top.px]="toolbarCollapsedPadding * (1 - titleVisibility())">
                   <div class="flex flex-wrap items-start gap-y-2 order-2 lg:order-1">
@@ -38,7 +37,6 @@
                      <div class="flex items-center justify-center">
                         <app-filter-list [booksOriginal$]="booksOriginal$" [booksFiltered$]="booksFiltered$"></app-filter-list>
                      </div>
-                     <p class="ml-auto self-center text-sm text-headerbrown whitespace-nowrap lg:hidden">Antal böcker: {{ numberOfBooks() }}</p>
                   </div>
                   <div class="min-w-0 order-1 lg:order-2">
                      <div class="flex items-center gap-3" [class.lg:-mt-10]="titleVisibility() > 0.5">
@@ -49,23 +47,56 @@
                            [booksSearched$]="booksSearched$" />
                         <i class="fa-solid fa-dice text-3xl sm:text-5xl cursor-pointer text-bookolive shrink-0" (click)="getRandomBook()"></i>
                      </div>
-                     <div class="hidden lg:block w-full mt-5 text-right text-xl">
-                        <p class="text-headerbrown">Antal böcker: {{ numberOfBooks() }}</p>
+                  </div>
+                  <div class="order-3 flex w-full flex-wrap items-center justify-end gap-2 text-bookolive sm:gap-4">
+                     @if (view().layout === 'table') {
+                        <label class="flex items-center gap-2 text-sm">
+                           <span class="sr-only md:not-sr-only">Radstorlek</span>
+                           <select class="min-h-11 cursor-pointer rounded-lg border border-bookolive/30 bg-transparent px-2 focus-visible:outline-bookolive lg:min-h-9"
+                              [ngModel]="view().rowSize" (ngModelChange)="changeView({ rowSize: $event })">
+                              <option value="compact">Kompakt</option>
+                              <option value="small">Liten bild</option>
+                              <option value="large">Stor bild</option>
+                           </select>
+                        </label>
+                     }
+                     <div class="flex items-center gap-2 sm:gap-4">
+                        <div role="group" aria-label="Visningsläge" class="flex rounded-full border border-bookolive/40 p-0.5">
+                           @for (layout of layouts; track layout.value) {
+                              <button type="button" [attr.aria-pressed]="view().layout === layout.value"
+                                 [title]="layout.label" (click)="changeView({ layout: layout.value })"
+                                 class="alumni-font flex min-h-9 min-w-10 cursor-pointer items-center justify-center gap-1.5 rounded-full text-lg uppercase hover:bg-bookolive/10 focus-visible:outline-bookolive aria-pressed:bg-bookolive aria-pressed:text-white sm:px-3 lg:min-h-7">
+                                 <svg class="size-4.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+                                    <path [attr.d]="layout.icon" />
+                                 </svg>
+                                 <span class="sr-only sm:not-sr-only">{{ layout.label }}</span>
+                              </button>
+                           }
+                        </div>
+                        <p class="whitespace-nowrap text-sm text-bookolive-dark lg:text-xl">
+                           <span class="hidden sm:inline">Antal böcker: </span>{{ numberOfBooks() }}<span class="sm:hidden"> {{ numberOfBooks() === 1 ? 'bok' : 'böcker' }}</span>
+                        </p>
                      </div>
                   </div>
                </div>
             </div>
          </div>
       </div>
-      @if (booksSearched$ | async; as books ) {
-         @for (book of books; track book.id) {
-            <app-book-card 
-               class="min-w-0"
-               [book]="book" 
-               [showRealCovers]="user()!.showRealCovers"
-               [inShelf]="mode === 'archive' ? book.inShelf : undefined"
-               (addToShelf)="onAddBookToShelf($event)">
-            </app-book-card>
+      <div aria-hidden="true" [style.height.px]="toolbarSpacerHeight()"></div>
+      @if (booksSearched$ | async; as books) {
+         @let realCovers = user()?.showRealCovers ?? false;
+         @if (view().layout === 'table') {
+            <app-book-table class="block" [books]="books" [mode]="mode" [rowSize]="view().rowSize"
+               [style.--table-header-top]="tableHeaderTop() + 'px'"
+               [showRealCovers]="realCovers" (addToShelf)="onAddBookToShelf($event)" />
+         } @else {
+            <div class="grid grid-cols-3 gap-x-2 gap-y-6 sm:grid-cols-4 sm:gap-4 xl:grid-cols-5">
+               @for (book of books; track book.id) {
+                  <app-book-card class="min-w-0" [book]="book" [showRealCovers]="realCovers"
+                     [inShelf]="mode === 'archive' ? book.inShelf : undefined"
+                     (addToShelf)="onAddBookToShelf($event)" />
+               }
+            </div>
          }
       }
    </div>

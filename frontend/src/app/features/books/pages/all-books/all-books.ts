@@ -1,7 +1,9 @@
-import { Component, DestroyRef, HostListener, ViewChild, ElementRef, inject, signal, computed, Input, Output, EventEmitter } from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, HostListener, ViewChild, ElementRef, inject, signal, computed, linkedSignal, Input, Output, EventEmitter } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { UserBook } from '../../../../types/UserBook.model';
 import { Book } from '../../../../types/Book.model';
 import { BookCard } from '../../components/book-card/book-card';
+import { BookTable, RowSize } from '../../components/book-table/book-table';
 import { BooksService } from '../../../../services/booksService';
 import { BehaviorSubject, Observable, Subscription } from 'rxjs';
 import { FilterList } from '../../components/filter-list/filter-list';
@@ -13,10 +15,15 @@ import { HotToastService } from '@ngxpert/hot-toast';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UserStore } from '../../../../stores/user.store';
 
+interface BookView {
+   layout: 'gallery' | 'table';
+   rowSize: RowSize;
+}
+
 @Component({
    selector: 'app-all-books',
    standalone: true,
-   imports: [BookCard, FilterList, SearchBar, AsyncPipe, SortList],
+   imports: [BookCard, BookTable, FilterList, SearchBar, AsyncPipe, SortList, FormsModule],
    templateUrl: './all-books.html'
 })
 export class AllBooks {
@@ -54,7 +61,9 @@ export class AllBooks {
    };
    private readonly mobilePageTopListener = () => this.restoreNaturalMobileToolbar();
    private readonly mobileWindowScrollListener = () => {
-      if (this.isDesktopViewport()) return;
+      if (this.isDesktopViewport()) {
+         return;
+      }
 
       const scrollElement = this.scrollContainer?.nativeElement;
       if (scrollElement) {
@@ -62,7 +71,9 @@ export class AllBooks {
       }
    };
    private readonly mobileToolbarBoundaryListener = () => {
-      if (this.mobileBoundaryFrame !== null) return;
+      if (this.mobileBoundaryFrame !== null) {
+         return;
+      }
 
       this.mobileBoundaryFrame = requestAnimationFrame(() => {
          this.mobileBoundaryFrame = null;
@@ -77,10 +88,18 @@ export class AllBooks {
    booksSearched$ = new BehaviorSubject<(UserBook | Book)[]>([]);
    numberOfBooks = signal<number>(0);
    toolbarSpacerHeight = signal(0);
+   private readonly toolbarHeight = signal(0);
    toolbarPinned = signal(false);
    toolbarPinnedTop = signal(0);
    toolbarPinnedLeft = signal(0);
    toolbarPinnedWidth = signal(0);
+   protected readonly tableHeaderTop = computed(() => {
+      if (!this.toolbarPinned()) {
+         return 0;
+      }
+
+      return this.toolbarHeight() + (this.isDesktopViewport() ? 0 : this.toolbarPinnedTop());
+   });
    skipToolbarTransition = signal(false);
    titleVisibility = signal(1);
    controlsVisibility = signal(1);
@@ -88,8 +107,42 @@ export class AllBooks {
    readonly toolbarCollapsedPadding = 8;
 
    private destroyRef = inject(DestroyRef);
+   private readonly changeDetector = inject(ChangeDetectorRef);
    private userStore = inject(UserStore);
-   protected user = computed(() => this.userStore.user());
+   protected readonly user = this.userStore.user;
+   protected readonly layouts = [
+      { value: 'gallery', label: 'Galleri', icon: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z' },
+      { value: 'table', label: 'Tabell', icon: 'M3 3h18v18H3z M3 9h18 M3 15h18 M10 3v18' }
+   ] as const;
+   private readonly viewKey = computed(() => {
+      const user = this.user();
+      return user ? `book-view-${user.id}` : null;
+   });
+   protected readonly view = linkedSignal<BookView>(() => {
+      const key = this.viewKey();
+      const defaults: BookView = { layout: 'gallery', rowSize: 'small' };
+      try {
+         const saved = key && JSON.parse(localStorage.getItem(key) ?? 'null');
+         return {
+            layout: saved?.layout === 'table' ? 'table' : defaults.layout,
+            rowSize: saved?.rowSize === 'compact' || saved?.rowSize === 'large' ? saved.rowSize : defaults.rowSize
+         };
+      } catch {
+         return defaults;
+      }
+   });
+
+   protected changeView(change: Partial<BookView>) {
+      this.view.update(view => ({ ...view, ...change }));
+      const key = this.viewKey();
+      if (key) {
+         try {
+            localStorage.setItem(key, JSON.stringify(this.view()));
+         } catch {
+            // Behåll valet i vyn om webbläsaren blockerar lokal lagring.
+         }
+      }
+   }
 
    constructor(private booksService: BooksService, private router: Router, private toast: HotToastService) {
       this.booksSearched$
@@ -145,7 +198,14 @@ export class AllBooks {
          };
 
          requestAnimationFrame(updateToolbarHeight);
-         this.toolbarResizeObserver = new ResizeObserver(updateToolbarHeight);
+         this.toolbarResizeObserver = new ResizeObserver(([entry]) => {
+            updateToolbarHeight();
+            this.toolbarHeight.set(entry.contentRect.height);
+            if (this.toolbarPinned() && this.view().layout === 'table') {
+               // Flytta rubriken innan webbläsaren ritar den här bildrutan.
+               this.changeDetector.detectChanges();
+            }
+         });
          this.toolbarResizeObserver.observe(toolbarElement);
       }
 
@@ -158,11 +218,15 @@ export class AllBooks {
    }
 
    private releaseToolbarAtNaturalBoundary() {
-      if (!this.toolbarPinned() || window.matchMedia('(min-width: 64rem)').matches) return;
+      if (!this.toolbarPinned() || window.matchMedia('(min-width: 64rem)').matches) {
+         return;
+      }
 
       const scrollElement = this.scrollContainer?.nativeElement;
       const titleElement = this.toolbarTitle?.nativeElement;
-      if (!scrollElement || !titleElement) return;
+      if (!scrollElement || !titleElement) {
+         return;
+      }
 
       const naturalControlsTop = scrollElement.getBoundingClientRect().top
          + titleElement.getBoundingClientRect().height + this.toolbarTitleGap;
@@ -174,7 +238,9 @@ export class AllBooks {
    }
 
    private restoreNaturalMobileToolbar() {
-      if (window.matchMedia('(min-width: 64rem)').matches) return;
+      if (window.matchMedia('(min-width: 64rem)').matches) {
+         return;
+      }
 
       this.cancelMobileToolbarTimer();
       this.cancelMobileToolbarFrame();
@@ -190,21 +256,26 @@ export class AllBooks {
    }
 
    private handleMobileNavigationVisibility(visible: boolean) {
-      if (window.matchMedia('(min-width: 64rem)').matches) return;
+      if (window.matchMedia('(min-width: 64rem)').matches) {
+         return;
+      }
 
       this.cancelMobileToolbarTimer();
 
       const toolbarElement = this.toolbar?.nativeElement;
       const scrollElement = this.scrollContainer?.nativeElement;
-      if (!toolbarElement || !scrollElement) return;
+      if (!toolbarElement || !scrollElement) {
+         return;
+      }
 
-      const toolbarHasScrolledAway = () =>
-         scrollElement.getBoundingClientRect().top + this.toolbarSpacerHeight() < 0;
+      const toolbarHasScrolledAway = () => scrollElement.getBoundingClientRect().top + this.toolbarSpacerHeight() < 0;
       if (visible && toolbarHasScrolledAway()) {
          this.mobileToolbarTimer = setTimeout(() => {
             this.mobileToolbarTimer = undefined;
 
-            if (!toolbarHasScrolledAway()) return;
+            if (!toolbarHasScrolledAway()) {
+               return;
+            }
 
             const bounds = scrollElement.getBoundingClientRect();
             const topHeader = document.querySelector<HTMLElement>('app-root > main > app-header');

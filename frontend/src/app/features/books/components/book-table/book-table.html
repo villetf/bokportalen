@@ -1,0 +1,88 @@
+@let shelf = mode() === 'shelf';
+@let compact = rowSize() === 'compact';
+@let textLimit = compact ? 'block truncate' : rowSize() === 'small' ? 'line-clamp-2' : 'line-clamp-3';
+
+<table class="amiri-font w-full table-fixed border-separate border-spacing-0 text-sm leading-tight wrap-anywhere sm:text-base">
+   <caption class="sr-only">{{ shelf ? 'Min bokhylla' : 'Bokarkiv' }}</caption>
+   <thead class="alumni-font sticky top-(--table-header-top) z-10 bg-backgroundbeige text-left text-base uppercase text-bookolive-dark sm:text-lg">
+      <tr class="*:border-b *:border-bookolive/40 *:px-1 *:py-2 *:font-semibold sm:*:px-2">
+         <th scope="col">Titel<span class="sm:hidden"> och författare</span></th>
+         <th scope="col" class="hidden w-[28%] sm:table-cell lg:w-[21%]">Författare</th>
+         <th scope="col" class="w-10 text-center sm:w-14" title="Utgivningsår för upplagan, annars för verket">År</th>
+         <th scope="col" class="hidden w-[13%] xl:table-cell">Genrer</th>
+         <th scope="col" class="hidden w-[10%] lg:table-cell">Språk</th>
+         <th scope="col" class="hidden w-[11%] lg:table-cell">Format</th>
+         @if (shelf) {
+            <th scope="col" class="hidden w-12 text-right md:table-cell" title="Antal exemplar">Ex.</th>
+            <th scope="col" class="w-14 sm:w-19 lg:w-22">Status</th>
+            <th scope="col" class="w-11 text-right sm:w-15">Betyg</th>
+         } @else {
+            <th scope="col" class="hidden w-34 md:table-cell">ISBN</th>
+            <th scope="col" class="w-12 text-center sm:w-20">Hylla</th>
+         }
+      </tr>
+   </thead>
+   <tbody class="tabular-nums">
+      @for (book of books(); track book.id) {
+         <tr class="even:bg-bookolive/4 hover:bg-bookolive/10 focus-within:bg-bookolive/10 *:border-b *:border-bookolive/15 *:px-1 *:py-1 sm:*:px-2">
+            <td>
+               <div class="relative flex items-center gap-2 sm:gap-3">
+                  @if (!compact) {
+                     <img [src]="book.coverLink || 'book-cover-placeholder.png'" alt="" loading="lazy" decoding="async"
+                        class="shrink-0" [class.object-contain]="showRealCovers()"
+                        [class]="rowSize() === 'small' ? 'h-12 w-8' : 'h-18 w-12 sm:h-24 sm:w-16'">
+                  }
+                  <div class="min-w-0">
+                     <a [routerLink]="['/books', book.id]" [title]="book.title"
+                        class="amiri-font font-bold hover:underline focus-visible:outline-bookolive after:absolute after:inset-0"
+                        [class]="textLimit">{{ book.title }}</a>
+                     <p class="relative truncate sm:hidden">
+                        <ng-container [ngTemplateOutlet]="authors" />
+                     </p>
+                  </div>
+               </div>
+            </td>
+            <td class="hidden sm:table-cell">
+               <p [class]="textLimit"><ng-container [ngTemplateOutlet]="authors" /></p>
+            </td>
+            <ng-template #authors>
+               @for (author of book.authors; track author.id) {
+                  <a [routerLink]="['/authors', author.id]" class="amiri-font hover:underline focus-visible:outline-bookolive">{{ author.firstName }} {{ author.lastName }}</a>@if (!$last) {, }
+               } @empty { – }
+            </ng-template>
+            <td class="text-center">{{ book.editionPublishedYear ?? book.yearWritten ?? '–' }}</td>
+            <td class="hidden xl:table-cell">
+               <p [class]="textLimit">
+                  @for (genre of book.genres; track genre.id) {
+                     {{ genre.name }}@if (!$last) {, }
+                  } @empty { – }
+               </p>
+            </td>
+            <td class="hidden lg:table-cell">{{ book.language ? book.language.name : '–' }}</td>
+            <td class="hidden lg:table-cell">{{ book.format || '–' }}</td>
+            @if (shelf) {
+               @let details = shelfDetails(book);
+               <td class="hidden text-right md:table-cell">{{ details?.copies ?? '–' }}</td>
+               <td>{{ details?.status || '–' }}</td>
+               <td class="text-right">{{ details?.rating ?? '–' }}</td>
+            } @else {
+               <td class="hidden md:table-cell">{{ book.isbn ?? '–' }}</td>
+               <td class="text-center text-bookolive">
+                  @if (book.inShelf) {
+                     <i class="fa-solid fa-check" aria-hidden="true"></i>
+                     <span class="sr-only">Finns i din bokhylla</span>
+                  } @else {
+                     <button type="button" class="w-full cursor-pointer rounded-full focus-visible:outline-bookolive"
+                        [class]="compact ? 'min-h-6' : 'min-h-10'"
+                        [attr.aria-label]="'Lägg till ' + book.title + ' i min bokhylla'" (click)="addToShelf.emit(book.id)">
+                        <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                     </button>
+                  }
+               </td>
+            }
+         </tr>
+      } @empty {
+         <tr><td colspan="9" class="py-8 text-center text-gray-700">Inga böcker att visa.</td></tr>
+      }
+   </tbody>
+</table>
