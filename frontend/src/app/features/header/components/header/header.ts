@@ -30,7 +30,9 @@ export class Header {
          startWith(null),
          map(() => {
             let route = router.routerState.snapshot.root;
-            while (route.firstChild) route = route.firstChild;
+            while (route.firstChild) {
+               route = route.firstChild;
+            }
             return route.data['headerTitle'] ?? 'Bokportalen';
          }),
       );

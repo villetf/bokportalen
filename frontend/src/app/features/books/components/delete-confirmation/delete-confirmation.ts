@@ -14,9 +14,9 @@ import { Router } from '@angular/router';
 })
 export class DeleteConfirmation {
    @Input()
-      closePanel!: () => void;
+   closePanel!: () => void;
    @Input()
-      currentBook!: Book;
+   currentBook!: Book;
 
    constructor(
       private booksService: BooksService,

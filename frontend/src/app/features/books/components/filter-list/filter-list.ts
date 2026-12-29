@@ -58,10 +58,10 @@ export class FilterList {
          .subscribe(params => {
             const filterPropKey = params['filterPropKey'] ?? '';
             const filterPropLabel = params['filterPropLabel'] ?? '';
-            let filterBy: Filter[] = [];
+            let filterBy: Filter[];
             try {
                filterBy = JSON.parse(params['filterBy'] || '[]');
-            } catch (error) {
+            } catch(error) {
                console.warn('Invalid JSON in query param', error);
                filterBy = [];
             }

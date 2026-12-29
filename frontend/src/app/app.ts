@@ -28,7 +28,7 @@ export class App {
          .pipe(takeUntilDestroyed(this.destroyRef))
          .subscribe(event => {
             if (event instanceof NavigationEnd) {
-               this.bookPageActive.set(/^\/books\/\d+(?:[/?#]|$)/.test(event.urlAfterRedirects));
+               this.bookPageActive.set((/^\/books\/\d+(?:[/?#]|$)/).test(event.urlAfterRedirects));
             }
          });
 
@@ -87,14 +87,18 @@ export class App {
    }
 
    private setMobileNavigationVisible(visible: boolean) {
-      if (visible === this.mobileNavigationVisible()) return;
+      if (visible === this.mobileNavigationVisible()) {
+         return;
+      }
 
       if (this.navigationPaintTimer !== null) {
          window.clearTimeout(this.navigationPaintTimer);
          this.navigationPaintTimer = null;
       }
 
-      if (visible) this.mobileNavigationPainted.set(true);
+      if (visible) {
+         this.mobileNavigationPainted.set(true);
+      }
       this.mobileNavigationVisible.set(visible);
 
       window.dispatchEvent(new CustomEvent<boolean>('mobile-navigation-visibility', {

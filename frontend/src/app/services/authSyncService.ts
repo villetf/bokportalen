@@ -42,7 +42,7 @@ export class AuthSyncService {
             );
 
             this.userStore.setUser(user);
-         } catch (error) {
+         } catch(error) {
             console.error('Failed to sync authenticated user.', error);
             this.userStore.clear();
          }

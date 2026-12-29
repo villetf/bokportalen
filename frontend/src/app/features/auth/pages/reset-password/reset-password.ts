@@ -40,8 +40,8 @@ export class ResetPassword {
          const email = this.form.value.email;
          await this.auth.resetPassword(email);
          this.successMsg.set('Återställningslänk skickad. Om kontot finns kommer du få ett mail från noreply@bokportalen.firebaseapp.com. Om du inte hittar det, kontrollera skräpposten.');
-      } catch (err: any) {
-         let msg = '';
+      } catch(err: any) {
+         let msg;
          if (err.code === 'auth/invalid-email') {
             msg = 'E-postadressen är inte giltig.';
          } else {

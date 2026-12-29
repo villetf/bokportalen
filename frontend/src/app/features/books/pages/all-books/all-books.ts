@@ -376,13 +376,13 @@ export class AllBooks {
       }
 
       if (isDesktop && scrollDelta !== 0) {
-         this.titleVisibility.update(value => this.clamp(value - scrollDelta / this.titleCollapseDistance));
+         this.titleVisibility.update(value => this.clamp(value - (scrollDelta / this.titleCollapseDistance)));
       } else if (!isDesktop) {
-         this.titleVisibility.set(this.clamp(1 - currentScrollTop / this.titleCollapseDistance));
+         this.titleVisibility.set(this.clamp(1 - (currentScrollTop / this.titleCollapseDistance)));
       }
 
       if (scrollDelta !== 0) {
-         this.controlsVisibility.update(value => this.clamp(value - scrollDelta / this.controlsCollapseDistance));
+         this.controlsVisibility.update(value => this.clamp(value - (scrollDelta / this.controlsCollapseDistance)));
       }
 
       this.lastScrollTop = currentScrollTop;

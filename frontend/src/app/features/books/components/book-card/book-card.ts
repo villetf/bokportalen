@@ -13,17 +13,17 @@ import { NgClass } from '@angular/common';
 })
 export class BookCard {
    @Input()
-      book!: Book;
+   book!: Book;
 
    @Input()
-      showRealCovers!: boolean;
+   showRealCovers!: boolean;
 
    @Input()
-      inShelf?: boolean;
+   inShelf?: boolean;
 
    @Output()
-      addToShelf = new EventEmitter<number>();
+   addToShelf = new EventEmitter<number>();
 
    @Input()
-      enableLinks: boolean = true;
+   enableLinks: boolean = true;
 }

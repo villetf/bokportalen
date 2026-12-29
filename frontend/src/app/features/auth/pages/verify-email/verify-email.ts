@@ -41,7 +41,7 @@ export class VerifyEmail {
       try {
          await this.auth.sendVerificationEmail();
          this.successMsg.set('Verifieringsmail skickat. Kontrollera din e-post.');
-      } catch (err: any) {
+      } catch(err: any) {
          const msg = typeof err?.message === 'string' ? err.message : 'Kunde inte skicka verifieringsmail.';
          this.errorMsg.set(msg);
       } finally {
@@ -61,7 +61,7 @@ export class VerifyEmail {
             await this.auth.logout();
             await this.router.navigate(['/login']);
          }
-      } catch (err: any) {
+      } catch(err: any) {
          const msg = typeof err?.message === 'string' ? err.message : 'Kunde inte uppdatera kontot.';
          this.errorMsg.set(msg);
       } finally {

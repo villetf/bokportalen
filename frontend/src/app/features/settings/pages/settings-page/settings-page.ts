@@ -68,7 +68,7 @@ export class SettingsPage {
             lastName: this.lastName() || null,
          });
          this.userStore.setUser(updatedUser);
-      } catch (error: any) {
+      } catch(error: any) {
          console.error('Failed to save user settings:', error);
          this.errorMsg.set('Kunde inte spara inställningarna. Försök igen.');
       } finally {
@@ -77,14 +77,16 @@ export class SettingsPage {
    }
 
    async logout() {
-      if (this.loggingOut() || this.saving()) return;
+      if (this.loggingOut() || this.saving()) {
+         return;
+      }
 
       this.logoutError.set('');
       this.loggingOut.set(true);
       try {
          await this.auth.logout();
          await this.router.navigate(['/login']);
-      } catch (error) {
+      } catch(error) {
          console.error('Logout failed:', error);
          this.logoutError.set('Utloggning misslyckades. Försök igen.');
       } finally {
